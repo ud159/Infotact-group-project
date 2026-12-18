@@ -1,6 +1,7 @@
 import unittest
 
 from runtime_instrumentation.profiler import Profiler
+from runtime_instrumentation.event import EventType, ProfilerEvent
 
 
 class TestProfiler(unittest.TestCase):
@@ -90,6 +91,68 @@ class TestProfiler(unittest.TestCase):
 
         with self.assertRaises(AttributeError):
             self.profiler.is_running = True
+
+    # ----------------------------------
+    # Event Recording Tests
+    # ----------------------------------
+
+    def test_record_event_while_running(self):
+        """Profiler should record events while running."""
+
+        self.profiler.start()
+
+        event = ProfilerEvent(
+            EventType.TASK_STARTED,
+            "download_task"
+        )
+
+        result = self.profiler.record_event(event)
+
+        self.assertTrue(result)
+        self.assertEqual(len(self.profiler.get_events()), 1)
+
+    def test_record_event_while_stopped(self):
+        """Profiler should not record events while stopped."""
+
+        event = ProfilerEvent(
+            EventType.TASK_STARTED,
+            "download_task"
+        )
+
+        result = self.profiler.record_event(event)
+
+        self.assertFalse(result)
+        self.assertEqual(len(self.profiler.get_events()), 0)
+
+    def test_events_are_preserved_after_stop(self):
+        """Previously recorded events should remain after stopping."""
+
+        self.profiler.start()
+
+        event = ProfilerEvent(
+            EventType.TASK_STARTED,
+            "download_task"
+        )
+
+        self.profiler.record_event(event)
+        self.profiler.stop()
+
+        self.assertEqual(len(self.profiler.get_events()), 1)
+
+    def test_clear_events(self):
+        """Profiler should allow clearing recorded events."""
+
+        self.profiler.start()
+
+        event = ProfilerEvent(
+            EventType.TASK_STARTED,
+            "download_task"
+        )
+
+        self.profiler.record_event(event)
+        self.profiler.clear_events()
+
+        self.assertEqual(len(self.profiler.get_events()), 0)
 
 
 if __name__ == "__main__":
