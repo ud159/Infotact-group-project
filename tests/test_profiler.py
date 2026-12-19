@@ -149,10 +149,109 @@ class TestProfiler(unittest.TestCase):
             "download_task"
         )
 
-        self.profiler.record_event(event)
-        self.profiler.clear_events()
+    def test_record_multiple_events(self):
+    """Profiler should record multiple events."""
 
-        self.assertEqual(len(self.profiler.get_events()), 0)
+    self.profiler.start()
+
+    event1 = ProfilerEvent(EventType.TASK_STARTED, "task1")
+    event2 = ProfilerEvent(EventType.TASK_COMPLETED, "task2")
+    event3 = ProfilerEvent(EventType.TASK_FAILED, "task3")
+
+    self.profiler.record_event(event1)
+    self.profiler.record_event(event2)
+    self.profiler.record_event(event3)
+
+    self.assertEqual(len(self.profiler.get_events()), 3)
+
+
+def test_event_order_is_preserved(self):
+    """Events should maintain their insertion order."""
+
+    self.profiler.start()
+
+    event1 = ProfilerEvent(EventType.TASK_STARTED, "task1")
+    event2 = ProfilerEvent(EventType.TASK_COMPLETED, "task2")
+
+    self.profiler.record_event(event1)
+    self.profiler.record_event(event2)
+
+    events = self.profiler.get_events()
+
+    self.assertEqual(events[0], event1)
+    self.assertEqual(events[1], event2)
+
+
+def test_clear_and_record_again(self):
+    """Profiler should record new events after clearing."""
+
+    self.profiler.start()
+
+    event1 = ProfilerEvent(EventType.TASK_STARTED, "task1")
+
+    self.profiler.record_event(event1)
+    self.profiler.clear_events()
+
+    self.assertEqual(len(self.profiler.get_events()), 0)
+
+    event2 = ProfilerEvent(EventType.TASK_STARTED, "task2")
+
+    self.profiler.record_event(event2)
+
+    self.assertEqual(len(self.profiler.get_events()), 1)
+    self.assertEqual(self.profiler.get_events()[0], event2)
+
+
+def test_events_preserved_after_restart(self):
+    """Previously collected events should survive restart."""
+
+    self.profiler.start()
+
+    event1 = ProfilerEvent(EventType.TASK_STARTED, "task1")
+    self.profiler.record_event(event1)
+
+    self.profiler.stop()
+    self.profiler.start()
+
+    event2 = ProfilerEvent(EventType.TASK_STARTED, "task2")
+    self.profiler.record_event(event2)
+
+    events = self.profiler.get_events()
+
+    self.assertEqual(len(events), 2)
+    self.assertEqual(events[0], event1)
+    self.assertEqual(events[1], event2)
+
+
+def test_invalid_event_type(self):
+    """Profiler should reject invalid event objects."""
+
+    self.profiler.start()
+
+    with self.assertRaises(TypeError):
+        self.profiler.record_event("invalid event")
+
+
+def test_event_recording_after_stop(self):
+    """Profiler should reject events after stopping."""
+
+    self.profiler.start()
+    self.profiler.stop()
+
+    event = ProfilerEvent(EventType.TASK_STARTED, "task1")
+
+    result = self.profiler.record_event(event)
+
+    self.assertFalse(result)
+    self.assertEqual(len(self.profiler.get_events()), 0)
+
+    self.profiler.record_event(event)
+    self.profiler.clear_events()
+
+    self.assertEqual(len(self.profiler.get_events()), 0)
+
+
+
 
 
 if __name__ == "__main__":
