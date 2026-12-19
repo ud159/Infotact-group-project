@@ -150,19 +150,19 @@ class TestProfiler(unittest.TestCase):
         )
 
     def test_record_multiple_events(self):
-    """Profiler should record multiple events."""
+        """Profiler should record multiple events."""
 
-    self.profiler.start()
+        self.profiler.start()
 
     event1 = ProfilerEvent(EventType.TASK_STARTED, "task1")
     event2 = ProfilerEvent(EventType.TASK_COMPLETED, "task2")
     event3 = ProfilerEvent(EventType.TASK_FAILED, "task3")
 
-    self.profiler.record_event(event1)
-    self.profiler.record_event(event2)
-    self.profiler.record_event(event3)
-
-    self.assertEqual(len(self.profiler.get_events()), 3)
+        self.profiler.record_event(event1)
+        self.profiler.record_event(event2)
+        self.profiler.record_event(event3)
+    
+        self.assertEqual(len(self.profiler.get_events()), 3)
 
 
 def test_event_order_is_preserved(self):
