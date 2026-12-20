@@ -12,13 +12,6 @@ class FunctionInstrumentor:
     def __init__(self, profiler: Profiler):
         self._profiler = profiler
 
-
-        #def multiply(a, b):
-         #return a * b
-        # #instrumented_multiply = instrumentor.instrument(multiply)
-        #Now instrumented_multiply contains the wrapper.
-
-#Whenever we call it, the instrumentation logic executes.
     def instrument(self, func: Callable) -> Callable:
         """Wrap a function and capture its execution events."""
 
@@ -44,6 +37,7 @@ class FunctionInstrumentor:
                 result = func(*args, **kwargs)
 
             except Exception:
+
                 failed_event = ProfilerEvent(
                     EventType.TASK_FAILED,
                     func.__name__
@@ -54,6 +48,7 @@ class FunctionInstrumentor:
                 raise
 
             else:
+
                 completed_event = ProfilerEvent(
                     EventType.TASK_COMPLETED,
                     func.__name__
