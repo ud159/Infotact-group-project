@@ -3,7 +3,6 @@ from runtime_instrumentation.event import ProfilerEvent
 
 
 class Profiler:
-    """Controls runtime instrumentation and event collection."""
 
     def __init__(self):
         self._is_running = False
@@ -28,7 +27,8 @@ class Profiler:
         return True
 
     def record_event(self, event: ProfilerEvent) -> bool:
-        """Record an event only when profiling is active."""
+        if not isinstance(event, ProfilerEvent):
+            raise TypeError("event must be a ProfilerEvent instance")
 
         if not self._is_running:
             return False
@@ -37,11 +37,14 @@ class Profiler:
         return True
 
     def get_events(self) -> list[ProfilerEvent]:
-        """Return collected events."""
-
         return self._collector.get_events()
 
     def clear_events(self) -> None:
-        """Remove all collected events."""
-
         self._collector.clear_events()
+
+    def track(self, name: str):
+        """Create a context manager for tracking code execution."""
+
+        from runtime_instrumentation.context_manager import InstrumentationContext
+
+        return InstrumentationContext(self, name)
