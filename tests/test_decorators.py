@@ -10,7 +10,10 @@ class TestInstrumentationDecorator(unittest.TestCase):
     def setUp(self):
         self.profiler = Profiler()
         self.instrumentor = FunctionInstrumentor(self.profiler)
+#def sample_function():
+    #return "success"
 
+#sample_function = self.instrumentor.instrument(sample_function)  which is equal
     def test_decorator_successful_function(self):
         """Decorator should record successful function execution."""
 

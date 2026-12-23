@@ -46,6 +46,9 @@ class ProfilerEvent:
         default_factory=threading.get_ident
     )
 
+    # NEW: Execution duration in nanoseconds.
+    duration_ns: int | None = None
+
     def __post_init__(self) -> None:
 
         if not isinstance(self.event_type, EventType):
@@ -67,16 +70,25 @@ class ProfilerEvent:
         if not isinstance(self.execution_id, str) or not self.execution_id:
             raise ValueError("execution_id must be a non-empty string")
 
-        if not isinstance(self.timestamp_ns, int) or self.timestamp_ns < 0:
+        if not isinstance(self.timestamp_ns, int) or isinstance(self.timestamp_ns, bool) or self.timestamp_ns < 0:
             raise ValueError("timestamp_ns must be a non-negative integer")
 
-        if not isinstance(self.wall_time_ns, int) or self.wall_time_ns < 0:
+        if not isinstance(self.wall_time_ns, int) or isinstance(self.wall_time_ns, bool) or self.wall_time_ns < 0:
             raise ValueError("wall_time_ns must be a non-negative integer")
 
         if not isinstance(self.thread_id, int):
             raise TypeError("thread_id must be an integer")
 
-    def to_dict(self) -> dict[str, str | int]:
+        # NEW: Validate execution duration.
+        if self.duration_ns is not None:
+
+            if not isinstance(self.duration_ns, int) or isinstance(self.duration_ns, bool):
+                raise TypeError("duration_ns must be an integer")
+
+            if self.duration_ns < 0:
+                raise ValueError("duration_ns cannot be negative")
+
+    def to_dict(self) -> dict[str, str | int | None]:
         """Convert the event into a dictionary."""
 
         return {
@@ -87,4 +99,5 @@ class ProfilerEvent:
             "timestamp_ns": self.timestamp_ns,
             "wall_time_ns": self.wall_time_ns,
             "thread_id": self.thread_id,
+            "duration_ns": self.duration_ns,
         }
