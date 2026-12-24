@@ -1,12 +1,20 @@
 from runtime_instrumentation.collector import EventCollector
 from runtime_instrumentation.event import ProfilerEvent
-
+from runtime_instrumentation.metrics import PerformanceMetrics
 
 class Profiler:
 
     def __init__(self):
         self._is_running = False
         self._collector = EventCollector()
+        self._metrics = PerformanceMetrics()
+
+    def get_performance_metrics(self) -> dict:
+        """Calculate performance metrics from recorded events."""
+
+        events = self.get_events()
+
+        return self._metrics.calculate(events)
 
     @property
     def is_running(self) -> bool:
